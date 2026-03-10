@@ -11,6 +11,8 @@
   let isEnabled = true;
   let warningMessage = DEFAULT_MESSAGE;
   let countdownDuration = DEFAULT_COUNTDOWN;
+  let showNotRecordingIndicator = true;
+  let indicatorPollInterval = null;
 
   // Load settings from storage
   function loadSettings() {
@@ -18,14 +20,46 @@
       chrome.storage.sync.get({
         enabled: true,
         message: DEFAULT_MESSAGE,
-        countdown: DEFAULT_COUNTDOWN
+        countdown: DEFAULT_COUNTDOWN,
+        showNotRecordingIndicator: true
       }, (items) => {
         isEnabled = items.enabled;
         warningMessage = items.message;
         countdownDuration = items.countdown;
+        showNotRecordingIndicator = items.showNotRecordingIndicator;
         resolve();
       });
     });
+  }
+
+  // Show/hide the "not recording" pulsing border
+  function updateNotRecordingBorder() {
+    const shouldShow = isEnabled && showNotRecordingIndicator && !isTranscriptionAlreadyActive();
+    let border = document.getElementById('transcript-not-recording-border');
+    if (shouldShow) {
+      if (!border) {
+        border = document.createElement('div');
+        border.id = 'transcript-not-recording-border';
+        document.body.appendChild(border);
+      }
+    } else {
+      if (border) border.remove();
+    }
+  }
+
+  function startIndicatorPolling() {
+    if (indicatorPollInterval) return;
+    updateNotRecordingBorder();
+    indicatorPollInterval = setInterval(updateNotRecordingBorder, 3000);
+  }
+
+  function stopIndicatorPolling() {
+    if (indicatorPollInterval) {
+      clearInterval(indicatorPollInterval);
+      indicatorPollInterval = null;
+    }
+    const border = document.getElementById('transcript-not-recording-border');
+    if (border) border.remove();
   }
 
   // Wait for an element to appear in the DOM
@@ -316,6 +350,9 @@
       // Wait for UI to stabilize
       await delay(2000);
 
+      // Start polling the not-recording indicator once we're in a meeting
+      startIndicatorPolling();
+
       // Check if Meeting Tools button exists (transcription available)
       const meetingToolsBtn = document.querySelector('button[aria-label="Meeting tools"]');
       if (meetingToolsBtn) {
@@ -341,5 +378,7 @@
     if (changes.enabled) isEnabled = changes.enabled.newValue;
     if (changes.message) warningMessage = changes.message.newValue;
     if (changes.countdown) countdownDuration = changes.countdown.newValue;
+    if (changes.showNotRecordingIndicator) showNotRecordingIndicator = changes.showNotRecordingIndicator.newValue;
+    updateNotRecordingBorder();
   });
 })();

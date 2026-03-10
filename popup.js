@@ -6,16 +6,19 @@ const enabledToggle = document.getElementById('enabled');
 const countdownInput = document.getElementById('countdown');
 const messageTextarea = document.getElementById('message');
 const statusEl = document.getElementById('status');
+const notRecordingIndicatorToggle = document.getElementById('showNotRecordingIndicator');
 
 // Load saved settings
 chrome.storage.sync.get({
   enabled: true,
   message: DEFAULT_MESSAGE,
-  countdown: 5
+  countdown: 5,
+  showNotRecordingIndicator: true
 }, (items) => {
   enabledToggle.checked = items.enabled;
   messageTextarea.value = items.message;
   countdownInput.value = items.countdown;
+  notRecordingIndicatorToggle.checked = items.showNotRecordingIndicator;
   updateStatus(items.enabled);
 });
 
@@ -47,4 +50,8 @@ countdownInput.addEventListener('change', () => {
 
 messageTextarea.addEventListener('change', () => {
   chrome.storage.sync.set({ message: messageTextarea.value });
+});
+
+notRecordingIndicatorToggle.addEventListener('change', () => {
+  chrome.storage.sync.set({ showNotRecordingIndicator: notRecordingIndicatorToggle.checked });
 });

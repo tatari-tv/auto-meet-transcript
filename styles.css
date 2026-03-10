@@ -1,5 +1,21 @@
 /* Auto Meet Transcript - Warning Dialog Styles */
 
+/* Not-recording border indicator */
+#transcript-not-recording-border {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999998;
+  border: 4px solid rgba(234, 67, 53, 0.85);
+  border-radius: 4px;
+  animation: transcriptBorderPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes transcriptBorderPulse {
+  0%, 100% { opacity: 0.25; }
+  50%       { opacity: 1; }
+}
+
 #transcript-warning-dialog {
   position: fixed;
   top: 0;
